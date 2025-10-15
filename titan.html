@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คุณคือใครในหน่วยสำรวจ? - Attack on Titan Quiz</title>
+    <link rel="icon" href="https://i.imgur.com/gK1qgH0.png" type="image/png"> 
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #36454F; /* Dark Slate Gray */
+            color: #E0E0E0; /* Light Gray */
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            /* อ้างอิงรูปพื้นหลังภายในเครื่อง */
+            background-image: url('aot_background.jpg'); /* ชื่อไฟล์รูปพื้นหลัง */
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .container {
+            background-color: rgba(0, 0, 0, 0.8); /* Darker overlay */
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+            max-width: 650px;
+            width: 90%;
+            border: 2px solid #6C7A89; /* Dark Gray border */
+            margin: 20px;
+        }
+
+        h1 {
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            color: #FFD700; /* Gold */
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+        }
+
+        h2 {
+            font-size: 2.2em;
+            margin-top: 25px;
+            color: #FFD700;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+        }
+
+        p {
+            font-size: 1.2em;
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+
+        .button, .answer-btn {
+            background-color: #A94442; /* Dark Red */
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.3em;
+            font-family: 'Sarabun', sans-serif;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            margin-top: 20px;
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .answer-btn {
+            background-color: #5D5D5D; /* Darker Gray for answers */
+            margin-top: 12px;
+            font-size: 1.15em;
+        }
+
+        .button:hover, .answer-btn:hover {
+            background-color: #C0392B; /* Brighter Red on hover */
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0,0,0,0.4);
+        }
+        
+        .hidden {
+            display: none;
+        }
+
+        #question-container {
+            text-align: left;
+        }
+
+        #question-text {
+            font-size: 1.6em;
+            font-weight: bold;
+            margin-bottom: 25px;
+            color: #FFF;
+        }
+        
+        #result-img {
+            max-width: 250px;
+            height: auto;
+            border-radius: 50%;
+            margin: 20px auto;
+            border: 6px solid #FFD700; /* Gold frame */
+            box-shadow: 0 0 15px rgba(255,215,0,0.8);
+            display: block;
+        }
+        
+        #progress-text {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #A9A9A9; /* Dark Gray for progress */
+        }
+
+        #start-image {
+            max-width: 100%;
+            height: auto;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.7);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="start-screen">
+            <img id="start-image" src="aot_background.jpg" alt="Attack on Titan start image"> 
+            <h1>คุณคือใครในหน่วยสำรวจ?</h1>
+            <p>ในโลกที่โหดร้ายใบนี้ การอยู่รอดคือการต่อสู้เพื่ออิสรภาพและมวลมนุษยชาติ! ค้นหาว่าคุณมีจิตวิญญาณแบบไหนในหน่วยสำรวจ แล้วอุทิศหัวใจของคุณซะ!</p>
+            <button class="button" onclick="startGame()">ออกสำรวจกันเลย!</button>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div id="question-container">
+                <p id="question-text"></p>
+                <div id="answer-buttons"></div>
+            </div>
+            <p id="progress-text"></p>
+        </div>
+
+        <div id="result-screen" class="hidden">
+            <img id="result-img" src="" alt="Result Character">
+            <h2 id="result-title"></h2>
+            <p id="result-description"></p>
+            <button class="button" onclick="restartGame()">อุทิศหัวใจอีกครั้ง!</button>
+        </div>
+    </div>
+
+    <script>
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        const questionText = document.getElementById('question-text');
+        const answerButtons = document.getElementById('answer-buttons');
+        const progressText = document.getElementById('progress-text');
+
+        let currentQuestionIndex = 0;
+        let scores = { eren: 0, armin: 0, mikasa: 0, levi: 0, erwin: 0, hange: 0 };
+
+        const questions = [
+            {
+                question: "1. เมื่อหน่วยสำรวจต้องเผชิญหน้ากับไททันขนาดใหญ่ที่คาดไม่ถึง คุณจะตอบสนองอย่างไร?",
+                answers: [
+                    { text: "พุ่งเข้าใส่ด้วยความโกรธแค้น ไม่ว่าอะไรจะเกิดขึ้น ต้องกำจัดมันให้สิ้นซาก!", type: "eren" },
+                    { text: "รีบประเมินสถานการณ์อย่างรอบคอบ หาจุดอ่อนและวางแผนการโจมตีที่เป็นไปได้ที่สุด", type: "armin" },
+                    { text: "หาตำแหน่งที่ได้เปรียบ และเตรียมพร้อมที่จะปกป้องเพื่อนร่วมทีมคนสำคัญของคุณทันที", type: "mikasa" },
+                    { text: "ออกคำสั่งที่เด็ดขาดและแม่นยำแก่ลูกน้อง เพื่อลดความสูญเสียและบรรลุเป้าหมาย", type: "levi" }
+                ]
+            },
+            {
+                question: "2. หากคุณค้นพบความจริงอันน่าตกใจเกี่ยวกับโลกภายนอกกำแพง คุณจะจัดการกับข้อมูลนั้นอย่างไร?",
+                answers: [
+                    { text: "เก็บงำความจริงบางส่วนไว้ เพื่อปกป้องคนอื่นจากความเจ็บปวดที่อาจเกิดขึ้น", type: "mikasa" },
+                    { text: "นำข้อมูลทั้งหมดมาวิเคราะห์อย่างละเอียด เพื่อใช้เป็นกลยุทธ์ในการต่อสู้ต่อไป", type: "armin" },
+                    { text: "เผยแพร่ความจริงทั้งหมดให้กับทุกคน เพื่อให้พวกเขาได้ตระหนักถึงสถานการณ์ที่แท้จริง", type: "eren" },
+                    { text: "ใช้ความจริงนั้นเป็นแรงผลักดันในการวิจัยเพิ่มเติม ไม่ว่ามันจะอันตรายแค่ไหนก็ตาม", type: "hange" }
+                ]
+            },
+            {
+                question: "3. ในสถานการณ์ที่ต้องเลือกระหว่างชีวิตของเพื่อนร่วมทีมจำนวนมาก กับความสำเร็จของภารกิจสำคัญเพื่อมนุษยชาติ คุณจะตัดสินใจอย่างไร?",
+                answers: [
+                    { text: "เลือกที่จะเสียสละเพื่อนร่วมทีม เพื่อให้ภารกิจบรรลุผล และนำมาซึ่งอนาคตที่ดีกว่า", type: "erwin" },
+                    { text: "พยายามหาวิธีที่จะช่วยทั้งสองทาง แม้จะยากลำบากเพียงใดก็จะพยายามอย่างเต็มที่", type: "mikasa" },
+                    { text: "ตัดสินใจอย่างรวดเร็วและเด็ดขาด โดยยึดหลักการและคำสั่งเป็นที่ตั้ง", type: "levi" },
+                    { text: "ปรึกษาหารือกับทุกคนในทีม เพื่อหาทางออกที่ดีที่สุดที่ทุกคนยอมรับได้", type: "armin" }
+                ]
+            },
+            {
+                question: "4. อะไรคือแรงผลักดันที่สำคัญที่สุดในการต่อสู้ของคุณ?",
+                answers: [
+                    { text: "ความแค้นส่วนตัวและความปรารถนาที่จะทำลายศัตรูให้หมดสิ้นไปจากโลก", type: "eren" },
+                    { text: "ความต้องการที่จะค้นพบความลับของโลก และทำความเข้าใจทุกสิ่งทุกอย่าง", type: "hange" },
+                    { text: "การปกป้องเพื่อนพ้องและคนที่คุณรัก ซึ่งเป็นสิ่งเดียวที่ทำให้คุณยังก้าวต่อไป", type: "mikasa" },
+                    { text: "วิสัยทัศน์ที่ยิ่งใหญ่เกี่ยวกับอนาคตของมนุษยชาติ และความกล้าที่จะผลักดันไปให้ถึง", type: "erwin" }
+                ]
+            },
+            {
+                question: "5. คุณคิดว่าคุณมีคุณสมบัติเด่นอะไรที่ทำให้คุณเป็นส่วนหนึ่งที่ขาดไม่ได้ของหน่วยสำรวจ?",
+                answers: [
+                    { text: "ความสามารถในการบัญชาการและสร้างแรงบันดาลใจให้คนอื่นยอมทำตามวิสัยทัศน์ของคุณ", type: "erwin" },
+                    { text: "ทักษะการต่อสู้ที่เหนือชั้นและประสิทธิภาพในการกำจัดไททันได้อย่างไร้ที่ติ", type: "levi" },
+                    { text: "ความสามารถในการวิเคราะห์สถานการณ์ที่ซับซ้อน และหาทางออกที่คาดไม่ถึง", type: "armin" },
+                    { text: "ความมุ่งมั่นที่ไม่เคยลดละ และพร้อมที่จะยอมรับความเปลี่ยนแปลงเพื่อเป้าหมายที่ใหญ่กว่า", type: "eren" }
+                ]
+            },
+             {
+                question: "6. ถ้าคุณต้องเลือกระหว่างการเชื่อในสัญชาตญาณของตัวเอง หรือการเชื่อในข้อมูลที่พิสูจน์แล้ว คุณจะเลือกอะไร?",
+                answers: [
+                    { text: "เชื่อในสัญชาตญาณและความรู้สึกที่แรงกล้าของตัวเองเป็นหลัก", type: "eren" },
+                    { text: "เชื่อในข้อมูลและหลักฐานที่พิสูจน์ได้เท่านั้น", type: "levi" },
+                    { text: "พยายามหาสมดุลระหว่างสองสิ่งนี้ แต่จะให้ความสำคัญกับข้อมูลมากกว่าหากมีเวลาวิเคราะห์", type: "armin" },
+                    { text: "ใช้สัญชาตญาณเพื่อตั้งคำถาม แล้วใช้การทดลองและวิจัยเพื่อหาคำตอบ", type: "hange" }
+                ]
+            }
+        ];
+        
+        const results = {
+            eren: {
+                title: "คุณคือ เอเรน เยเกอร์ (Eren Yeager)",
+                description: "คุณคือศูนย์รวมของความมุ่งมั่นและอารมณ์ที่รุนแรง! คุณปรารถนาใน 'อิสรภาพ' เหนือสิ่งอื่นใด และพร้อมที่จะสู้จนตัวตายเพื่อปกป้องสิ่งที่เชื่อมั่น แม้บางครั้งจะวู่วามและทำอะไรเกินตัวไปบ้าง แต่พลังใจและความเด็ดเดี่ยวของคุณคือสิ่งที่ขับเคลื่อนทุกคนให้ก้าวไปข้างหน้า",
+                img: "eren.png" /* ชื่อไฟล์รูป Eren */
+            },
+            armin: {
+                title: "คุณคือ อาร์มิน อาร์เลอร์ท (Armin Arlert)",
+                description: "คุณอาจไม่ใช่คนที่แข็งแกร่งที่สุดในด้านพละกำลัง แต่สติปัญญาและไหวพริบของคุณนั้นเฉียบคมเป็นกรด คุณคือ 'มันสมอง' ของทีม สามารถมองเห็นในสิ่งที่คนอื่นมองข้ามและวางแผนกลยุทธ์ที่ยอดเยี่ยมได้เสมอ ความกล้าหาญที่แท้จริงของคุณซ่อนอยู่ภายใต้ความอ่อนโยน และพร้อมจะเสียสละเพื่อส่วนรวม",
+                img: "armin.png" /* ชื่อไฟล์รูป Armin */
+            },
+            mikasa: {
+                title: "คุณคือ มิคาสะ แอคเคอร์แมน (Mikasa Ackerman)",
+                description: "คุณคือผู้พิทักษ์ที่แข็งแกร่งและภักดีอย่างหาที่สุดมิได้ คุณให้ความสำคัญกับเพื่อนพ้องและคนที่คุณรักเป็นอันดับแรกเสมอ ทักษะการต่อสู้ของคุณอยู่ในระดับอัจฉริยะ และพร้อมจะทำทุกอย่างเพื่อปกป้องคนสำคัญของคุณ แม้ภายนอกจะดูเงียบขรึม แต่ภายในคุณคือคนที่อบอุ่นและพึ่งพาได้เสมอ",
+                img: "mikasa.png" /* ชื่อไฟล์รูป Mikasa */
+            },
+            levi: {
+                title: "คุณคือ รีไวล์ แอคเคอร์แมน (Levi Ackerman)",
+                description: "คุณคือ 'บุรุษที่แข็งแกร่งที่สุดของมนุษยชาติ' คุณมีความเยือกเย็น เด็ดขาด และเปี่ยมไปด้วยทักษะการต่อสู้ที่ไร้เทียมทาน แม้จะดูเย็นชาและพูดจาตรงไปตรงมา แต่ลึกๆ แล้วคุณใส่ใจลูกน้องและแบกรับความสูญเสียของมวลมนุษยชาติไว้บนบ่าเสมอ และใช่... คุณรักความสะอาดมาก!",
+                img: "levi.png" /* ชื่อไฟล์รูป Levi */
+            },
+            erwin: {
+                title: "คุณคือ เออร์วิน สมิธ (Erwin Smith)",
+                description: "คุณคือผู้นำที่เกิดมาเพื่อนำอย่างแท้จริง คุณมีวิสัยทัศน์ที่กว้างไกลและสามารถมองภาพรวมได้เสมอ คุณเป็นนักพูดที่สร้างแรงบันดาลใจและเป็นนักวางแผนที่กล้าได้กล้าเสีย พร้อมที่จะยอมสละทุกสิ่งแม้กระทั่งชีวิตของตัวเอง เพื่อความอยู่รอดและอนาคตของมวลมนุษยชาติ",
+                img: "erwin.png" /* ชื่อไฟล์รูป Erwin */
+            },
+            hange: {
+                title: "คุณคือ ฮันจิ โซเอะ (Hange Zoë)",
+                description: "คุณคือความกระตือรือร้นและความอยากรู้อยากเห็นที่จับต้องได้! คุณมองโลกในมุมที่แตกต่าง และหลงใหลในการค้นหาความจริง โดยเฉพาะเรื่องราวเกี่ยวกับไททัน แม้จะดูแปลกๆ ในสายตาคนอื่น แต่ความฉลาดและความทุ่มเทของคุณคือกุญแจสำคัญที่นำไปสู่การค้นพบที่ยิ่งใหญ่ของมนุษยชาติ",
+                img: "hange.png" /* ชื่อไฟล์รูป Hange */
+            }
+        };
+
+        function startGame() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            scores = { eren: 0, armin: 0, mikasa: 0, levi: 0, erwin: 0, hange: 0 };
+            showQuestion();
+        }
+        
+        function restartGame() {
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = questions[currentQuestionIndex];
+            questionText.innerText = currentQuestion.question;
+            progressText.innerText = `คำถามที่ ${currentQuestionIndex + 1} / ${questions.length}`;
+
+            currentQuestion.answers.forEach(answer => {
+                const button = document.createElement('button');
+                button.innerText = answer.text;
+                button.classList.add('answer-btn');
+                button.addEventListener('click', () => selectAnswer(answer.type));
+                answerButtons.appendChild(button);
+            });
+        }
+        
+        function resetState() {
+            while (answerButtons.firstChild) {
+                answerButtons.removeChild(answerButtons.firstChild);
+            }
+        }
+
+        function selectAnswer(type) {
+            scores[type]++;
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            let maxScore = -1;
+            let resultType = '';
+            let tiedResults = [];
+
+            for (const type in scores) {
+                if (scores[type] > maxScore) {
+                    maxScore = scores[type];
+                    tiedResults = [type];
+                } else if (scores[type] === maxScore) {
+                    tiedResults.push(type);
+                }
+            }
+
+            if (tiedResults.length > 0) {
+                if (tiedResults.includes('mikasa')) {
+                    resultType = 'mikasa';
+                } else {
+                    resultType = tiedResults[0]; 
+                }
+            } else {
+                resultType = 'eren'; // Default fallback
+            }
+
+            const resultData = results[resultType];
+            document.getElementById('result-img').src = resultData.img;
+            document.getElementById('result-title').innerText = resultData.title;
+            document.getElementById('result-description').innerText = resultData.description;
+        }
+    </script>
+</body>
+</html>
